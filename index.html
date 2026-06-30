@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HUELLIX — Plaza, Distribución, Promoción e Investigación de Mercados</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple-deep:   #1a0a05;
+  --purple-dark:   #2a0f06;
+  --purple-mid:    #7C2D12;
+  --purple-soft:   #a33a18;
+  --purple-light:  #F7EBDC;
+  --purple-pale:   #fdf5ec;
+  --lilac:         #c4541e;
+  --gold:          #d4af37;
+  --gold-light:    #f5e6a3;
+  --white:         #ffffff;
+  --green:         #4ade80;
+  --red:           #f87171;
+  --amber:         #fbbf24;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: .3;
+}
+
+.deck { position: relative; width: 1280px; height: 720px; }
+
+.slide {
+  position: absolute; inset: 0;
+  width: 1280px; height: 720px;
+  background: var(--purple-deep);
+  display: none; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,.8);
+  border-radius: 6px;
+}
+.slide.active { display: flex; animation: slideIn .45s ease both; }
+@keyframes slideIn { from { opacity:0; transform: scale(.97) translateY(12px); } to { opacity:1; transform: none; } }
+
+.topbar {
+  height: 5px;
+  background: linear-gradient(90deg, var(--purple-deep) 0%, var(--purple-mid) 40%, var(--gold) 100%);
+  flex-shrink: 0;
+}
+
+.footer {
+  height: 48px;
+  background: rgba(26,10,5,.9);
+  border-top: 1px solid rgba(196,84,30,.2);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 52px; flex-shrink: 0;
+}
+.footer-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: .95rem; font-weight: 900; letter-spacing: .04em;
+  background: linear-gradient(90deg, var(--purple-light), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.footer-nav { display: flex; align-items: center; gap: 12px; }
+.footer-count { font-size: .78rem; color: rgba(196,84,30,.7); letter-spacing: .08em; }
+.nav-btn {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(124,45,18,.2); border: 1px solid rgba(196,84,30,.35);
+  color: var(--purple-light); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; transition: all .2s;
+}
+.nav-btn:hover { background: var(--gold); color: var(--purple-deep); border-color: var(--gold); }
+
+.content { flex: 1; padding: 36px 52px 22px; overflow: hidden; display: flex; flex-direction: column; }
+
+.section-tag {
+  font-size: .66rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: .5rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.section-tag::before { content: ''; display: block; width: 18px; height: 2px; background: var(--gold); border-radius: 99px; }
+
+.slide-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+  font-weight: 900; line-height: 1.05;
+  color: var(--white); margin-bottom: .3rem;
+}
+.slide-title em { font-style: italic; color: var(--purple-light); }
+.slide-sub { font-size: .85rem; color: rgba(247,235,220,.6); font-weight: 400; margin-bottom: 1.2rem; }
+
+.divider { width: 44px; height: 3px; background: linear-gradient(90deg, var(--gold), var(--lilac)); border-radius: 99px; margin-bottom: 1.2rem; }
+
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+.card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(196,84,30,.2);
+  border-radius: 14px; padding: 16px;
+  transition: transform .3s, box-shadow .3s;
+  position: relative; overflow: hidden;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(124,45,18,.4); }
+.card.gold-top { border-top: 3px solid var(--gold); }
+.card.purple-top { border-top: 3px solid var(--purple-soft); }
+.card.green-top { border-top: 3px solid var(--green); }
+.card.red-top { border-top: 3px solid var(--red); }
+
+.card h3 { font-family: 'Playfair Display', serif; font-size: .92rem; color: var(--purple-light); margin-bottom: .5rem; }
+.card p { font-size: .8rem; color: var(--purple-pale); line-height: 1.6; }
+.card ul { list-style: none; }
+.card ul li {
+  font-size: .78rem; color: var(--purple-pale); line-height: 1.5;
+  padding: .25rem 0; border-bottom: 1px solid rgba(196,84,30,.1);
+  display: flex; gap: .5rem; align-items: flex-start;
+}
+.card ul li::before { content: '→'; color: var(--gold); font-size: .72rem; flex-shrink: 0; margin-top: 1px; }
+.card ul li:last-child { border-bottom: none; }
+
+.highlight {
+  background: linear-gradient(135deg, rgba(124,45,18,.45), rgba(42,15,6,.85));
+  border: 1px solid rgba(196,84,30,.35);
+  border-radius: 16px; padding: 18px 22px;
+  position: relative; overflow: hidden;
+}
+.highlight p { font-size: .88rem; color: var(--purple-pale); line-height: 1.75; position: relative; z-index: 1; }
+.highlight p strong { color: var(--white); }
+.highlight.dark { background: linear-gradient(135deg, rgba(26,10,5,.95), rgba(124,45,18,.25)); }
+
+.formula {
+  background: rgba(212,175,55,.08);
+  border: 2px dashed rgba(212,175,55,.4);
+  border-radius: 10px; padding: 12px 20px;
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem; font-weight: 700; color: var(--gold);
+  margin: 10px 0;
+}
+.formula span { color: var(--white); font-size: .8rem; display: block; margin-top: 4px; font-family: 'DM Sans'; font-weight: 400; color: rgba(247,235,220,.6); }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.pill {
+  background: rgba(124,45,18,.18); border: 1px solid rgba(154, 21, 21, 0.471);
+  color: var(--purple-light); font-size: .7rem; font-weight: 600;
+  padding: .25rem .7rem; border-radius: 100px;
+}
+.pill.gold { background: rgba(212,175,55,.14); border-color: rgba(212,175,55,.35); color: var(--gold-light); }
+.pill.green { background: rgba(74,222,128,.1); border-color: rgba(74,222,128,.3); color: var(--green); }
+.pill.red { background: rgba(248,113,113,.1); border-color: rgba(248,113,113,.3); color: var(--red); }
+
+.table-wrap { border-radius: 12px; overflow: hidden; border: 1px solid rgba(196,84,30,.25); }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl thead tr { background: linear-gradient(90deg, rgba(124,45,18,.65), rgba(196,84,30,.3)); }
+.tbl thead th { padding: .7rem 1.1rem; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--purple-light); text-align: left; }
+.tbl tbody tr { border-top: 1px solid rgba(196,84,30,.1); transition: background .2s; }
+.tbl tbody tr:hover { background: rgba(124,45,18,.1); }
+.tbl tbody tr:nth-child(odd) { background: rgba(255,255,255,.025); }
+.tbl td { padding: .7rem 1.1rem; font-size: .8rem; color: var(--purple-pale); vertical-align: middle; line-height: 1.4; }
+.tbl td:first-child { color: var(--lilac); font-weight: 700; }
+.check { color: var(--green); font-weight: 700; }
+.cross { color: var(--red); font-weight: 700; }
+.partial { color: var(--amber); font-weight: 700; }
+
+.step {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(196,84,30,.18);
+  border-radius: 10px; padding: 11px 14px;
+  transition: background .25s;
+}
+.step:hover { background: rgba(124,45,18,.15); }
+.step-num {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  background: var(--gold); color: var(--purple-deep);
+  font-weight: 900; font-size: .82rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.step h4 { font-size: .84rem; font-weight: 700; color: var(--white); margin-bottom: .15rem; }
+.step p { font-size: .75rem; color: var(--purple-light); line-height: 1.45; }
+
+.flow { display: flex; align-items: center; gap: 0; flex-wrap: nowrap; justify-content: center; margin: 8px 0; }
+.fbox {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(196,84,30,.25);
+  border-radius: 10px; padding: .6rem .85rem; text-align: center;
+  font-size: .74rem; color: var(--purple-pale); min-width: 100px; line-height: 1.35;
+}
+.fbox.start { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.35); color: var(--red); font-weight: 700; }
+.fbox.end { background: rgba(74,222,128,.1); border-color: rgba(74,222,128,.3); color: var(--green); font-weight: 700; }
+.fbox.hl { background: linear-gradient(135deg, rgba(124,45,18,.35), rgba(196,84,30,.2)); border-color: rgba(196,84,30,.5); color: var(--white); font-weight: 600; }
+.farrow { font-size: 1rem; color: rgba(212,175,55,.5); padding: 0 5px; flex-shrink: 0; }
+
+.blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .3; animation: drift 10s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes drift { to { transform: translate(25px, 18px) scale(1.05); } }
+
+.slide-hero { background: radial-gradient(ellipse at 30% 50%, rgba(124,45,18,.5) 0%, var(--purple-deep) 70%); }
+
+.stat-box {
+  background: linear-gradient(135deg, rgba(124,45,18,.3), rgba(42,15,6,.65));
+  border: 1px solid rgba(196,84,30,.28); border-radius: 12px;
+  padding: 14px; text-align: center;
+}
+.stat-num { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 900; color: var(--gold); }
+.stat-label { font-size: .7rem; color: var(--purple-light); margin-top: .25rem; line-height: 1.3; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.split-img { width: 100%; height: 100%; border-radius: 14px; overflow: hidden; border: 1px solid rgba(196,84,30,.22); }
+.split-img img { width: 100%; height: 100%; object-fit: cover; opacity: .82; display: block; }
+
+.error-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: rgba(248,113,113,.07); border: 1px solid rgba(248,113,113,.2);
+  border-radius: 8px; padding: 10px 14px;
+}
+.error-x { color: var(--red); font-size: .95rem; font-weight: 900; flex-shrink: 0; margin-top: 1px; }
+.error-item p { font-size: .78rem; color: var(--purple-pale); line-height: 1.45; }
+.error-item p strong { color: var(--red); }
+
+.ws-table { width: 100%; border-collapse: collapse; border-radius: 10px; overflow: hidden; }
+.ws-table thead tr { background: linear-gradient(90deg, rgba(124,45,18,.75), rgba(196,84,30,.38)); }
+.ws-table thead th { padding: .55rem .9rem; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--purple-light); text-align: left; border-bottom: 1px solid rgba(196,84,30,.28); }
+.ws-table tbody tr { border-top: 1px solid rgba(196,84,30,.12); }
+.ws-table tbody tr:nth-child(odd) { background: rgba(255,255,255,.025); }
+.ws-table tbody tr:hover { background: rgba(124,45,18,.1); }
+.ws-table td { padding: .55rem .9rem; font-size: .78rem; color: var(--purple-pale); vertical-align: top; line-height: 1.5; }
+.ws-table td:first-child { color: var(--lilac); font-weight: 700; width: 32%; }
+.ws-table td:last-child { color: var(--white); }
+.ws-wrap { border-radius: 10px; overflow: hidden; border: 1px solid rgba(196,84,30,.25); }
+
+.ws-section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: .82rem; font-weight: 700; color: var(--gold);
+  padding: .4rem .9rem;
+  background: rgba(212,175,55,.08);
+  border-bottom: 1px solid rgba(212,175,55,.2);
+  letter-spacing: .05em;
+}
+
+.avatar-ring { width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(135deg, var(--purple-mid), var(--lilac)); padding: 3px; margin: 0 auto .7rem; }
+.avatar-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--purple-dark); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.avatar-inner img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+<!-- ===== SLIDE 01: PORTADA ===== -->
+<div class="slide slide-hero active">
+  <div class="topbar"></div>
+  <div class="blob" style="width:480px;height:480px;background:var(--purple-mid);top:-110px;left:-70px;"></div>
+  <div class="blob" style="width:340px;height:340px;background:var(--lilac);bottom:-70px;right:-50px;animation-delay:-5s;"></div>
+
+  <div class="content" style="justify-content:center;align-items:center;text-align:center;position:relative;z-index:1;">
+    <div style="display:inline-block;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.35);color:var(--gold);font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:.35rem 1rem;border-radius:100px;margin-bottom:1.2rem;">Marketing · Semanas 08 y 09 · 2026</div>
+
+    <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2.6rem,6vw,4.6rem);font-weight:900;line-height:.95;margin-bottom:.8rem;background:linear-gradient(135deg,#fff 20%,var(--purple-light) 55%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">HUELLIX</h1>
+    <p style="font-size:1.05rem;color:var(--purple-light);font-weight:300;margin-bottom:.35rem;">Del producto al cliente: distribución, comunicación e investigación de mercado</p>
+    <p style="font-size:.8rem;color:rgba(252, 210, 132, 0.944);margin-bottom:2rem;">Plataforma comunitaria para mascotas perdidas · Plaza, promoción e investigación de mercados</p>
+
+    <div style="display:flex;justify-content:center;gap:.9rem;margin-bottom:1.6rem;">
+      <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=160&h=160&fit=crop&crop=face" alt="Perro" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:3px solid rgba(212,175,55,.45);">
+      <img src="https://images.unsplash.com/photo-1574144611937-0df059b5ef3e?w=160&h=160&fit=crop&crop=face" alt="Gato" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:3px solid rgba(168,85,247,.45);">
+      <img src="https://images.unsplash.com/photo-1601758125946-6ec2ef64daf8?w=160&h=160&fit=crop&crop=face" alt="Mascota" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:3px solid rgba(212,175,55,.45);">
+    </div>
+
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(100, 60, 5, 0.353);border-radius:12px;padding:12px 24px;display:inline-block;">
+      <p style="font-size:.78rem;color:rgba(252, 210, 132, 0.944);">Curso: Marketing · Ingeniería Estadística e Informática</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-brand">HUELLIX.</span>
+    <div class="footer-nav">
+      <span class="footer-count">01 / 18</span>
+      <button class="nav-btn" onclick="prev()">&#8249;</button>
+      <button class="nav-btn" onclick="next()">&#8250;</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 02: ÍNDICE ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Estructura</div>
+    <h2 class="slide-title">Ruta de la <em>Actividad</em></h2>
+    <div class="divider"></div>
+
+    <div class="g2" style="gap:14px;flex:1;">
+      <div>
+        <p style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem;">Bloque A · Semana 8 — Plaza o distribución</p>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div class="step"><div class="step-num">1</div><div><h4>Ficha del producto</h4><p>Producto, cliente objetivo y propuesta de valor.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div><h4>Tipo de distribución</h4><p>Física, digital o mixta — justificación.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div><h4>Canal principal y secundarios</h4><p>Por dónde accede el cliente al producto.</p></div></div>
+          <div class="step"><div class="step-num">4</div><div><h4>Intermediarios y cobertura</h4><p>Qué actores participan y qué tan amplia es la cobertura.</p></div></div>
+          <div class="step"><div class="step-num">5</div><div><h4>Logística comercial y mapa</h4><p>Cómo llega el producto al cliente, paso a paso.</p></div></div>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem;">Bloque B · Semana 9 — Promoción e investigación</p>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div class="step"><div class="step-num">6</div><div><h4>Problema y objetivo de investigación</h4><p>Qué necesitamos saber del cliente y para qué.</p></div></div>
+          <div class="step"><div class="step-num">7</div><div><h4>Técnica de recolección y preguntas</h4><p>Cómo y qué le preguntaremos al consumidor.</p></div></div>
+          <div class="step"><div class="step-num">8</div><div><h4>Mensaje y herramientas promocionales</h4><p>Qué comunicamos y con qué medios.</p></div></div>
+          <div class="step"><div class="step-num">9</div><div><h4>Diseño de campaña</h4><p>Propuesta integrada de campaña promocional.</p></div></div>
+          <div class="step"><div class="step-num">10</div><div><h4>Datos para evaluar la promoción</h4><p>Qué observaremos para saber si funcionó.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">02 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 03: A1 - IDENTIFICACIÓN DEL PRODUCTO ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque A · Parte A1 — Identificación del Producto</div>
+    <h2 class="slide-title">Ficha del <em>Producto</em></h2>
+    <div class="divider"></div>
+
+    <div class="ws-wrap" style="flex:1;">
+      <div class="ws-section-title">Completado por el grupo HUELLIX</div>
+      <table class="ws-table">
+        <thead><tr><th>Elemento</th><th>Respuesta del grupo</th></tr></thead>
+        <tbody>
+          <tr><td>Nombre del producto o servicio</td><td><strong style="color:var(--gold)">HUELLIX</strong></td></tr>
+          <tr><td>Tipo de producto</td><td>Digital — plataforma web/app comunitaria mobile-first</td></tr>
+          <tr><td>Cliente objetivo</td><td>Propietarios de mascotas y ciudadanos que encuentran animales extraviados en Puno y otras ciudades del Perú</td></tr>
+          <tr><td>Necesidad que satisface</td><td>Localizar y recuperar mascotas perdidas de forma rápida, centralizada y gratuita</td></tr>
+          <tr><td>Propuesta de valor</td><td>Reconocimiento visual por IA (MobileNetV2), mapa interactivo georreferenciado y chat directo entre usuarios</td></tr>
+          <tr><td>Precio definido en la semana anterior</td><td>S/ 0 usuario final · S/ 30–100/mes anunciantes (veterinarias, petshops, groomers) · S/ 5–15 tickets de eventos</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">03 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 04: A2 - TIPO DE DISTRIBUCIÓN ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque A · Parte A2 — Tipo de Distribución</div>
+    <h2 class="slide-title">¿Qué tipo de distribución <em>aplica</em>?</h2>
+    <div class="divider"></div>
+
+    <div class="ws-wrap" style="margin-bottom:14px;">
+      <table class="ws-table">
+        <thead><tr><th>Tipo de distribución</th><th>¿Aplica?</th><th>Justificación</th></tr></thead>
+        <tbody>
+          <tr><td>Física</td><td style="text-align:center;color:var(--red);font-weight:700;">No</td><td>HUELLIX no entrega un bien material; no requiere almacenamiento ni transporte de producto.</td></tr>
+          <tr><td>Digital</td><td style="text-align:center;color:var(--green);font-weight:700;">Sí</td><td>El producto (acceso a la app/plataforma) se entrega íntegramente mediante internet: registro, IA visual y mapa en línea.</td></tr>
+          <tr><td>Mixta o phygital</td><td style="text-align:center;color:var(--amber);font-weight:700;">Parcial</td><td>Hay un componente físico de apoyo: afiches con QR en campus y eventos presenciales (ferias, concursos) que conectan con la app.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight">
+      <p><strong>HUELLIX es de distribución principalmente digital</strong>, con apoyo phygital puntual: el usuario descubre y usa la plataforma en línea (Play Store / App Store / web), pero se refuerza con materiales físicos como afiches QR en el campus y presencia en eventos comunitarios.</p>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">04 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 05: A3/A4 - CANALES E INTERMEDIARIOS ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque A · Parte A3 y A4 — Canales e Intermediarios</div>
+    <h2 class="slide-title">Canales de <em>Acceso</em> e Intermediarios</h2>
+    <div class="divider"></div>
+
+    <div class="g2" style="flex:1;gap:14px;">
+      <div class="ws-wrap">
+        <div class="ws-section-title">Canal principal y secundarios</div>
+        <table class="ws-table">
+          <thead><tr><th>Tipo de canal</th><th>Canal elegido</th></tr></thead>
+          <tbody>
+            <tr><td>Canal principal</td><td>App propia — Play Store / App Store</td></tr>
+            <tr><td>Canal secundario 1</td><td>Código QR en afiches del campus y zonas urbanas</td></tr>
+            <tr><td>Canal secundario 2</td><td>Instagram y grupos de WhatsApp comunitarios</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ws-wrap">
+        <div class="ws-section-title">Intermediarios que se usarán</div>
+        <table class="ws-table">
+          <thead><tr><th>Intermediario</th><th>Función</th></tr></thead>
+          <tbody>
+            <tr><td>Tienda de aplicaciones</td><td>Distribuye e instala la app en el dispositivo del usuario</td></tr>
+            <tr><td>Plataforma digital propia</td><td>Web de respaldo y panel para anunciantes</td></tr>
+            <tr><td>Pasarela de pago</td><td>Cobro mensual a anunciantes (planes de publicidad)</td></tr>
+            <tr><td>Redes sociales</td><td>Aliado de difusión, no de venta directa</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="formula" style="margin-top:10px;">No se usan intermediarios físicos de venta — el acceso es directo entre HUELLIX y el usuario</div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">05 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 06: A5 - COBERTURA DE MERCADO ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque A · Parte A5 — Cobertura de Mercado</div>
+    <h2 class="slide-title">Cobertura <em>Elegida</em></h2>
+    <div class="divider"></div>
+
+    <div class="g3" style="margin-bottom:14px;gap:12px;">
+      <div class="card">
+        <h3>Intensiva</h3>
+        <p>Estar en muchos puntos de venta o canales.</p>
+        <div style="margin-top:.6rem;padding:.3rem .6rem;background:rgba(74,222,128,.12);border-radius:6px;font-size:.72rem;color:var(--green);text-align:center;">✓ Elegida — lado usuario</div>
+      </div>
+      <div class="card">
+        <h3>Selectiva</h3>
+        <p>Estar en algunos canales estratégicos.</p>
+        <div style="margin-top:.6rem;padding:.3rem .6rem;background:rgba(74,222,128,.12);border-radius:6px;font-size:.72rem;color:var(--green);text-align:center;">✓ Elegida — lado anunciante</div>
+      </div>
+      <div class="card">
+        <h3>Exclusiva</h3>
+        <p>Estar en pocos puntos autorizados o diferenciados.</p>
+        <div style="margin-top:.6rem;padding:.3rem .6rem;background:rgba(248,113,113,.12);border-radius:6px;font-size:.72rem;color:var(--red);text-align:center;">No aplica</div>
+      </div>
+    </div>
+
+    <div class="highlight">
+      <p>Para el <strong>usuario final</strong> se usa cobertura <strong>intensiva digital</strong>: la app debe estar disponible en todos los canales posibles (tiendas de apps, QR, redes) para maximizar adopción gratuita. Para los <strong>anunciantes</strong> se usa cobertura <strong>selectiva</strong>: solo negocios del sector animal (veterinarias, petshops, groomers) en la zona de cobertura, para mantener relevancia de la publicidad mostrada.</p>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">06 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 07: A6 - LOGÍSTICA COMERCIAL ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque A · Parte A6 — Logística Comercial</div>
+    <h2 class="slide-title">Logística de <em>Entrega y Acceso</em></h2>
+    <div class="divider"></div>
+
+    <div class="ws-wrap" style="flex:1;">
+      <div class="ws-section-title">Producto digital — elementos logísticos</div>
+      <table class="ws-table">
+        <thead><tr><th>Elemento logístico</th><th>Respuesta del grupo</th></tr></thead>
+        <tbody>
+          <tr><td>¿Cómo recibirá el cliente el producto?</td><td>Descargando la app o ingresando a la web; el reconocimiento de imagen corre en su propio dispositivo (TensorFlow.js)</td></tr>
+          <tr><td>¿Dónde estará disponible?</td><td>Play Store, App Store y web responsive, accesible desde cualquier punto con internet</td></tr>
+          <tr><td>¿Quién entregará o habilitará el acceso?</td><td>El sistema de registro automático de HUELLIX; para anunciantes, el equipo valida la cuenta del negocio</td></tr>
+          <tr><td>¿Cuánto demorará la entrega o activación?</td><td>Inmediata: descarga y registro toman menos de 2 minutos; activación de cuenta de anunciante hasta 24 horas (verificación)</td></tr>
+          <tr><td>¿Qué problemas podrían ocurrir?</td><td>Fallas de conexión, baja visibilidad inicial de la app, errores de geolocalización o demoras en verificación de negocios</td></tr>
+          <tr><td>¿Cómo se atenderán reclamos o incidencias?</td><td>Soporte por WhatsApp comercial y chat dentro de la app; canal directo para anunciantes con cuenta verificada</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">07 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 08: A7 - MAPA DE DISTRIBUCIÓN + RESULTADO BLOQUE A ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque A · Parte A7 — Mapa de Distribución</div>
+    <h2 class="slide-title">Recorrido del Producto: <em>Empresa → Cliente</em></h2>
+    <div class="divider"></div>
+
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(196,84,30,.2);border-radius:12px;padding:18px;margin-bottom:14px;">
+      <div class="flow">
+        <div class="fbox start">Equipo<br>creador HUELLIX</div>
+        <div class="farrow">→</div>
+        <div class="fbox hl">Tienda de<br>aplicaciones / Web</div>
+        <div class="farrow">→</div>
+        <div class="fbox hl">Registro y<br>activación</div>
+        <div class="farrow">→</div>
+        <div class="fbox end">Usuario o<br>negocio anunciante</div>
+      </div>
+    </div>
+
+    <div class="highlight" style="margin-bottom:12px;">
+      <p>Refuerzo phygital: <strong>afiches con QR en campus →</strong> escaneo →<strong> descarga directa de la app</strong>, acortando el recorrido para usuarios que ven la promoción de forma presencial.</p>
+    </div>
+
+    <div class="ws-wrap">
+      <div class="ws-section-title">Resultado esperado del Bloque A</div>
+      <table class="ws-table">
+        <tbody>
+          <tr><td>Llegará al cliente mediante</td><td>Distribución digital directa — descarga vía tienda de aplicaciones y acceso web</td></tr>
+          <tr><td>Canal principal</td><td>App propia (Play Store / App Store)</td></tr>
+          <tr><td>Cobertura</td><td>Intensiva digital (usuarios) y selectiva (anunciantes del sector animal)</td></tr>
+          <tr><td>Logística</td><td>Activación inmediata tras el registro; IA corre en el dispositivo del usuario sin costo marginal</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">08 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 09: B1/B2 - PROBLEMA Y OBJETIVO DE INVESTIGACIÓN ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque B · Parte B1 y B2 — Investigación de Mercados</div>
+    <h2 class="slide-title">Problema y Objetivo de <em>Investigación</em></h2>
+    <div class="divider"></div>
+
+    <div class="ws-wrap" style="margin-bottom:14px;">
+      <div class="ws-section-title">Problema de investigación</div>
+      <table class="ws-table">
+        <thead><tr><th>Pregunta</th><th>Respuesta del grupo</th></tr></thead>
+        <tbody>
+          <tr><td>¿Qué no sabemos todavía del cliente?</td><td>No sabemos qué canal usan hoy los dueños de mascotas para buscar a su animal perdido, ni qué tan dispuestos están los negocios locales a anunciarse en una app nueva</td></tr>
+          <tr><td>¿Qué duda tenemos sobre su comportamiento?</td><td>¿Confiarían en una app nueva frente a publicar directamente en sus grupos de WhatsApp o Facebook ya conocidos?</td></tr>
+          <tr><td>¿Qué queremos validar antes de promocionar?</td><td>Qué función valoran más (IA visual, mapa o chat) y qué mensaje genera más confianza inmediata</td></tr>
+          <tr><td>¿Qué decisión mejorará con esta información?</td><td>El mensaje principal de la campaña y el canal de comunicación prioritario para el lanzamiento</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="formula">Conocer la función más valorada y el canal de búsqueda actual de los estudiantes y vecinos para decidir el mensaje y canal de la campaña de lanzamiento de HUELLIX</div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">09 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 10: B3 - TÉCNICA DE RECOLECCIÓN ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque B · Parte B3 — Técnica de Recolección de Información</div>
+    <h2 class="slide-title">¿Cómo Recogeremos la <em>Información</em>?</h2>
+    <div class="divider"></div>
+
+    <div class="ws-wrap" style="flex:1;">
+      <table class="ws-table">
+        <thead><tr><th>Técnica</th><th>¿Se usará?</th><th>Justificación</th></tr></thead>
+        <tbody>
+          <tr><td>Encuesta breve</td><td style="text-align:center;color:var(--green);font-weight:700;">Sí</td><td>Google Forms compartido en redes y campus para consultar a muchos estudiantes y vecinos rápidamente</td></tr>
+          <tr><td>Entrevista</td><td style="text-align:center;color:var(--green);font-weight:700;">Sí</td><td>Conversaciones cortas con 3–4 negocios potenciales (veterinarias, petshops) para conocer su disposición de pago en profundidad</td></tr>
+          <tr><td>Observación</td><td style="text-align:center;color:var(--amber);font-weight:700;">Parcial</td><td>Revisar cómo se comportan hoy los grupos de Facebook/WhatsApp de mascotas perdidas en Puno</td></tr>
+          <tr><td>Prueba piloto</td><td style="text-align:center;color:var(--green);font-weight:700;">Sí</td><td>Lanzamiento piloto con primeros 10 anunciantes a precio reducido para validar la propuesta real</td></tr>
+          <tr><td>Formulario digital</td><td style="text-align:center;color:var(--green);font-weight:700;">Sí</td><td>Mismo formulario en línea, fácil de compartir por QR y enlace</td></tr>
+          <tr><td>Comentarios en redes</td><td style="text-align:center;color:var(--green);font-weight:700;">Sí</td><td>Revisar reacciones espontáneas en publicaciones de prueba en Instagram</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">10 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 11: B4 - PREGUNTAS AL CONSUMIDOR ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque B · Parte B4 — Preguntas para el Consumidor</div>
+    <h2 class="slide-title">5 Preguntas para Conocer al <em>Cliente</em></h2>
+    <div class="divider"></div>
+
+    <div class="table-wrap" style="flex:1;">
+      <table class="tbl">
+        <thead><tr><th>N.º</th><th>Pregunta</th><th>Tipo de respuesta</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>¿Qué haces hoy si tu mascota se pierde o encuentras una perdida?</td><td>Abierta</td></tr>
+          <tr><td>2</td><td>¿Qué función te resultaría más útil: IA para reconocer fotos, mapa en tiempo real o chat directo?</td><td>Cerrada</td></tr>
+          <tr><td>3</td><td>¿Por qué canal preferirías enterarte de una app como esta (redes, QR, recomendación)?</td><td>Cerrada</td></tr>
+          <tr><td>4</td><td>¿Estarías dispuesto/a a probar una app gratuita para esto?</td><td>Cerrada</td></tr>
+          <tr><td>5</td><td>Si tienes un negocio relacionado con mascotas, ¿qué presupuesto mensual destinarías a publicidad local?</td><td>Abierta</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pill-row" style="margin-top:10px;">
+      <span class="pill gold">Necesidad del cliente</span>
+      <span class="pill gold">Preferencia del producto</span>
+      <span class="pill gold">Canal de comunicación</span>
+      <span class="pill gold">Disposición a probar</span>
+      <span class="pill gold">Percepción del precio</span>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">11 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 12: B5 - MENSAJE PROMOCIONAL ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque B · Parte B5 — Mensaje Promocional</div>
+    <h2 class="slide-title">Mensaje <em>Principal</em> de la Campaña</h2>
+    <div class="divider"></div>
+
+    <div class="ws-wrap" style="margin-bottom:14px;">
+      <table class="ws-table">
+        <thead><tr><th>Elemento</th><th>Respuesta del grupo</th></tr></thead>
+        <tbody>
+          <tr><td>Problema del cliente</td><td>Perder a su mascota y no saber dónde buscarla rápido y de forma organizada</td></tr>
+          <tr><td>Beneficio principal</td><td>Encontrarla más rápido gracias a la IA visual y al mapa en tiempo real</td></tr>
+          <tr><td>Diferencia frente a otras opciones</td><td>Es gratuita, usa inteligencia artificial y centraliza la búsqueda en un solo lugar</td></tr>
+          <tr><td>Mensaje central</td><td>"Tu mascota perdida, más cerca de volver a casa"</td></tr>
+          <tr><td>Llamado a la acción</td><td>Escanea el QR y descarga HUELLIX gratis</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight">
+      <p style="font-style:italic;">"¿Tu mascota se perdió y no sabes por dónde buscar? HUELLIX te ayuda a encontrarla con inteligencia artificial, mapa en tiempo real y una comunidad activa cerca de ti. Escanea el QR y pruébalo gratis."</p>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">12 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 13: B6 - HERRAMIENTAS PROMOCIONALES ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque B · Parte B6 — Herramientas Promocionales</div>
+    <h2 class="slide-title">Herramientas para <em>Comunicar</em> HUELLIX</h2>
+    <div class="divider"></div>
+
+    <div class="g3" style="flex:1;gap:12px;">
+      <div class="card gold-top">
+        <h3>Redes sociales</h3>
+        <p>Reels e historias mostrando casos reales de mascotas encontradas con la app.</p>
+      </div>
+      <div class="card gold-top">
+        <h3>Afiches con QR</h3>
+        <p>Colocados en campus, parques y veterinarias aliadas para descarga rápida.</p>
+      </div>
+      <div class="card gold-top">
+        <h3>Promoción de ventas</h3>
+        <p>Primer mes de publicidad a mitad de precio para los primeros 10 anunciantes piloto.</p>
+      </div>
+      <div class="card gold-top">
+        <h3>WhatsApp comercial</h3>
+        <p>Canal directo para atender consultas de negocios interesados en anunciarse.</p>
+      </div>
+      <div class="card gold-top">
+        <h3>Activación / demostración</h3>
+        <p>Stand en feria universitaria o evento de mascotas mostrando la IA en vivo.</p>
+      </div>
+      <div class="card gold-top">
+        <h3>Relaciones públicas</h3>
+        <p>Presentación en aula y alianzas con veterinarias para visibilidad inicial creíble.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">13 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 14: B7 - DISEÑO DE CAMPAÑA ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque B · Parte B7 — Diseño de Campaña Promocional</div>
+    <h2 class="slide-title">Propuesta de <em>Campaña</em></h2>
+    <div class="divider"></div>
+
+    <div class="ws-wrap" style="flex:1;">
+      <div class="ws-section-title">"Más cerca de volver a casa"</div>
+      <table class="ws-table">
+        <tbody>
+          <tr><td>Nombre de la campaña</td><td>Más cerca de volver a casa</td></tr>
+          <tr><td>Público objetivo</td><td>Dueños de mascotas en Puno (estudiantes y vecinos) y negocios del sector animal</td></tr>
+          <tr><td>Mensaje principal</td><td>Encuentra a tu mascota más rápido con inteligencia artificial y comunidad activa</td></tr>
+          <tr><td>Canal de comunicación principal</td><td>Instagram + afiches con QR en campus y zonas clave</td></tr>
+          <tr><td>Herramientas promocionales</td><td>Redes sociales, afiches QR, WhatsApp comercial, activación en feria</td></tr>
+          <tr><td>Promoción inicial</td><td>50% de descuento el primer mes para los primeros 10 anunciantes</td></tr>
+          <tr><td>Duración de la campaña</td><td>2 semanas de lanzamiento</td></tr>
+          <tr><td>Acción esperada del cliente</td><td>Descargar la app (usuario) o registrar su negocio como anunciante</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">14 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 15: B8 - DATOS PARA EVALUAR + RESULTADO BLOQUE B ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Bloque B · Parte B8 — Datos para Evaluar la Promoción</div>
+    <h2 class="slide-title">¿Cómo Sabremos si <em>Funcionó</em>?</h2>
+    <div class="divider"></div>
+
+    <div class="g4" style="margin-bottom:14px;">
+      <div class="stat-box"><div class="stat-num">QR</div><div class="stat-label">Clics o escaneos → intención</div></div>
+      <div class="stat-box"><div class="stat-num">↓</div><div class="stat-label">Descargas y registros → acción</div></div>
+      <div class="stat-box"><div class="stat-num">💬</div><div class="stat-label">Consultas recibidas → interés</div></div>
+      <div class="stat-box"><div class="stat-num">★</div><div class="stat-label">Comentarios y recomendaciones → percepción y confianza</div></div>
+    </div>
+
+    <div class="ws-wrap">
+      <div class="ws-section-title">Resultado esperado del Bloque B</div>
+      <table class="ws-table">
+        <tbody>
+          <tr><td>Nuestra campaña se llamará</td><td>"Más cerca de volver a casa"</td></tr>
+          <tr><td>Comunicará el beneficio</td><td>Encontrar a la mascota más rápido con IA y comunidad activa</td></tr>
+          <tr><td>Usará principalmente</td><td>Redes sociales, afiches QR y WhatsApp comercial</td></tr>
+          <tr><td>Estará basada en información obtenida mediante</td><td>Encuesta breve, entrevistas a negocios y observación de grupos existentes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">15 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 16: PREGUNTAS DE CIERRE REFLEXIVO ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Cierre reflexivo</div>
+    <h2 class="slide-title">Preguntas de <em>Cierre</em></h2>
+    <div class="divider"></div>
+
+    <div style="display:flex;flex-direction:column;gap:9px;flex:1;">
+      <div class="step"><div class="step-num">1</div><div><h4>¿Diferencia entre canal de distribución y canal de comunicación?</h4><p>Distribución es por dónde se accede a la app (tienda de apps); comunicación es por dónde se entera el cliente (redes, QR).</p></div></div>
+      <div class="step"><div class="step-num">2</div><div><h4>¿Por qué no basta con tener un buen producto?</h4><p>Si nadie sabe que HUELLIX existe o no puede descargarla fácilmente, la IA visual no genera ningún reencuentro real.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div><h4>¿Qué pasa si se promociona bien pero se distribuye mal?</h4><p>Habría interés y descargas frustradas si la app no está disponible o falla la activación.</p></div></div>
+      <div class="step"><div class="step-num">4</div><div><h4>¿Qué pasa si se distribuye bien pero no se comunica?</h4><p>La app estaría lista y funcional, pero nadie la conocería ni la usaría.</p></div></div>
+      <div class="step"><div class="step-num">5</div><div><h4>¿Qué información del consumidor es más importante?</h4><p>Qué función valoran más y por qué canal confían en enterarse de algo nuevo.</p></div></div>
+      <div class="step"><div class="step-num">6</div><div><h4>¿Qué cambiaría si los datos muestran otra preferencia?</h4><p>Se ajustaría el mensaje central y el canal principal de la campaña de lanzamiento.</p></div></div>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">16 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 17: EQUIPO ===== -->
+<div class="slide">
+  <div class="topbar"></div>
+  <div class="content">
+    <div class="section-tag">Equipo</div>
+    <h2 class="slide-title">El equipo detrás de <em>HUELLIX</em></h2>
+    <div class="divider"></div>
+
+    <div class="g4" style="flex:1;align-items:center;">
+      <div class="card" style="text-align:center;padding:20px 14px;">
+        <div class="avatar-ring"><div class="avatar-inner">NQ</div></div>
+        <p style="font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700;color:var(--white);line-height:1.3;">Nelida Aracely<br>Quispe Calatayud</p>
+        <p style="font-size:.72rem;color:var(--purple-light);margin-top:.25rem;">Integrante</p>
+      </div>
+      <div class="card" style="text-align:center;padding:20px 14px;">
+        <div class="avatar-ring"><div class="avatar-inner">RQ</div></div>
+        <p style="font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700;color:var(--white);line-height:1.3;">Ronaldo Eddson<br>Quispe Quispe</p>
+        <p style="font-size:.72rem;color:var(--purple-light);margin-top:.25rem;">Integrante</p>
+      </div>
+      <div class="card" style="text-align:center;padding:20px 14px;">
+        <div class="avatar-ring"><div class="avatar-inner">JR</div></div>
+        <p style="font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700;color:var(--white);line-height:1.3;">Joaquin Alejandro<br>Reynoso Quilca</p>
+        <p style="font-size:.72rem;color:var(--purple-light);margin-top:.25rem;">Integrante</p>
+      </div>
+      <div class="card" style="text-align:center;padding:20px 14px;">
+        <div class="avatar-ring"><div class="avatar-inner">AC</div></div>
+        <p style="font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700;color:var(--white);line-height:1.3;">Andreé Alessandro<br>Chili Lima</p>
+        <p style="font-size:.72rem;color:var(--purple-light);margin-top:.25rem;">Integrante</p>
+      </div>
+    </div>
+
+    <div class="highlight dark" style="margin-top:12px;padding:12px 20px;text-align:center;">
+      <p style="font-size:.8rem;">Proyecto académico 2026 · Marketing · Ingeniería Estadística e Informática · <strong style="color:var(--gold)">Roger Miranda Bellido</strong></p>
+    </div>
+  </div>
+  <div class="footer"><span class="footer-brand">HUELLIX.</span><div class="footer-nav"><span class="footer-count">17 / 18</span><button class="nav-btn" onclick="prev()">&#8249;</button><button class="nav-btn" onclick="next()">&#8250;</button></div></div>
+</div>
+
+<!-- ===== SLIDE 18: CIERRE ===== -->
+<div class="slide" style="background:radial-gradient(ellipse at 30% 40%,rgba(160, 122, 26, 0.55) 0%,var(--purple-deep) 65%);">
+  <div class="topbar"></div>
+  <div class="blob" style="width:420px;height:420px;background:var(--purple-mid);top:-90px;right:-90px;opacity:.22;"></div>
+  <div class="blob" style="width:280px;height:280px;background:var(--gold);bottom:-70px;left:5%;opacity:.09;animation-delay:-4s;"></div>
+
+  <div class="content" style="justify-content:center;align-items:center;text-align:center;position:relative;z-index:1;">
+    <div style="max-width:940px;">
+      <div style="font-size:.66rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;">Ideas clave · Plaza, Promoción e Investigación de Mercados</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--gold);margin-bottom:1.4rem;">Conclusión</h2>
+
+      <div class="g2" style="margin-bottom:1.4rem;text-align:left;">
+        <div class="card" style="background:rgba(255,255,255,.04);">
+          <ul>
+            <li style="font-size:.82rem;color:var(--purple-pale);padding:.35rem 0;border-bottom:1px solid rgba(168,85,247,.08);display:flex;gap:.5rem;align-items:flex-start;"><span style="color:var(--gold);">→</span> HUELLIX se distribuye digitalmente: tienda de apps como canal principal.</li>
+            <li style="font-size:.82rem;color:var(--purple-pale);padding:.35rem 0;border-bottom:1px solid rgba(168,85,247,.08);display:flex;gap:.5rem;align-items:flex-start;"><span style="color:var(--gold);">→</span> Cobertura intensiva para usuarios, selectiva para anunciantes.</li>
+            <li style="font-size:.82rem;color:var(--purple-pale);padding:.35rem 0;display:flex;gap:.5rem;align-items:flex-start;"><span style="color:var(--gold);">→</span> Se apoya en QR y eventos presenciales como refuerzo phygital.</li>
+          </ul>
+        </div>
+        <div class="card" style="background:rgba(255,255,255,.04);">
+          <ul>
+            <li style="font-size:.82rem;color:var(--purple-pale);padding:.35rem 0;border-bottom:1px solid rgba(168,85,247,.08);display:flex;gap:.5rem;align-items:flex-start;"><span style="color:var(--gold);">→</span> La promoción se construye sobre datos reales del consumidor.</li>
+            <li style="font-size:.82rem;color:var(--purple-pale);padding:.35rem 0;border-bottom:1px solid rgba(168,85,247,.08);display:flex;gap:.5rem;align-items:flex-start;"><span style="color:var(--gold);">→</span> Mensaje central: "Más cerca de volver a casa".</li>
+            <li style="font-size:.82rem;color:var(--purple-pale);padding:.35rem 0;display:flex;gap:.5rem;align-items:flex-start;"><span style="color:var(--gold);">→</span> Se evalúa con escaneos, descargas, consultas y comentarios.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="highlight" style="margin-bottom:1.2rem;padding:18px 24px;">
+        <p style="font-size:1rem;font-style:italic;text-align:center;">"El producto debe estar disponible para el cliente correcto y debe ser comunicado con un mensaje claro basado en información real del mercado."</p>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1.2rem;">
+        <span class="pill gold">Distribución digital</span>
+        <span class="pill">Cobertura intensiva/selectiva</span>
+        <span class="pill green">Investigación de mercados</span>
+        <span class="pill gold">Campaña QR</span>
+        <span class="pill">Comunidad activa</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer" style="background:rgba(15,6,32,.7);border-color:rgba(212,175,55,.15);">
+    <span class="footer-brand">HUELLIX.</span>
+    <div class="footer-nav">
+      <span class="footer-count">18 / 18</span>
+      <button class="nav-btn" onclick="prev()">&#8249;</button>
+      <button class="nav-btn" onclick="next()">&#8250;</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<script>
+let cur = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+
+function updateCounts() {
+  document.querySelectorAll('.footer-count').forEach(el => {
+    el.textContent = (cur + 1).toString().padStart(2,'0') + ' / ' + total.toString().padStart(2,'0');
+  });
+}
+
+function show(n) {
+  slides[cur].classList.remove('active');
+  cur = (n + total) % total;
+  slides[cur].classList.add('active');
+  updateCounts();
+}
+function next() { show(cur + 1); }
+function prev() { show(cur - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+});
+
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) dx < 0 ? next() : prev();
+}, { passive: true });
+
+updateCounts();
+</script>
+</body>
+</html>
